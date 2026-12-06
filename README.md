@@ -1,8 +1,10 @@
 # ProMove — movimento profissional
 
-Gerenciador pessoal de candidaturas a vagas de emprego, em estilo kanban (como o Trello): um quadro único com **país e bandeira em cada vaga**, filtros por origem (Brasil / exterior), país e data, registro de datas e motivos de rejeição, análise **SWOT**, espaço para currículos e pitch, histórico detalhado de cada movimentação e um dashboard de métricas.
+Gerenciador pessoal de candidaturas a vagas de emprego, em estilo kanban (como o Trello): um quadro único com **país e bandeira em cada vaga**, filtros por origem (Brasil / exterior), país e data, registro de datas e motivos de rejeição (com **rejeição automática** das vagas paradas), análise **SWOT**, espaço para currículos e pitch, histórico detalhado de cada movimentação e um dashboard de métricas.
 
-Histórico de mudanças: [CHANGELOG.md](CHANGELOG.md).
+Em produção em **[promove.appcena.com.br](https://promove.appcena.com.br)**, numa VPS própria, com deploy
+automático a cada push no `main`. Guia de uso, regras das métricas e operação na
+[wiki](https://github.com/israelcena/painel-de-carreira/wiki); histórico de mudanças em [CHANGELOG.md](CHANGELOG.md).
 
 ## Como rodar (Docker)
 
@@ -25,7 +27,8 @@ As migrations e o seed das etapas rodam automaticamente na inicialização do co
 ### Kanban de candidaturas
 - 7 etapas: Interesse → Aplicado → Contato/Screening → Entrevista → Teste Técnico → Oferta → Rejeitado
 - **Arrastar e soltar** entre colunas pela alça (⋮⋮) à direita do card, com mouse ou touch (no celular, segure ~0,2s na alça); clicar no resto do card abre a vaga
-- Ao soltar uma vaga em **Rejeitado**, um modal pede o **motivo** (10 categorias + detalhes) e a **data**
+- Ao soltar uma vaga em **Rejeitado**, um modal pede o **motivo** (10 categorias + detalhes) e a **data**; **Retornar ao funil** traz a vaga de volta
+- **Rejeição automática**: uma vaga não arquivada parada além do limite (10 dias por padrão, de 1 a 90, ou desligada) vai sozinha para Rejeitado como "Sem retorno (ghosting)" ("Outro" se estava em Oferta), datada do dia em que o limite venceu. Interesse nunca é tocado; uma próxima ação com data de hoje em diante adia a contagem, e retornar ao funil ou desarquivar a recomeça. Roda ao abrir o Quadro, o Dashboard ou o Histórico, sem aviso prévio
 - **País obrigatório** em toda vaga, com a **bandeira** no card (Brasil incluído)
 - Vaga nova **entra no topo da raia**; o arraste manual continua livre, e **Ordenar por mais recentes** (por raia ou no quadro todo) reorganiza pela data de entrada na etapa
 - **Filtros**: pills **Tudo / Brasil / Exterior**, país multi-seleção e intervalo de entrada na etapa — no quadro todo ou só em uma raia (contador "visíveis/total"). Com busca, país ou data ativos o arraste fica desativado (um filtro de raia só desativa naquela raia); a origem não desativa
@@ -33,7 +36,7 @@ As migrations e o seed das etapas rodam automaticamente na inicialização do co
 - **Arquivar rápido** pelo ícone do card, com confirmação — a vaga sai do quadro e dos indicadores do Dashboard, mas continua no histórico e nos gráficos históricos
 
 ### Em cada vaga
-Clicar no card abre uma **visão de leitura** com tudo da vaga (duas colunas no desktop, uma no celular). **Editar**, no cabeçalho, ou o lápis de cada seção, abre as abas de edição; salvar volta para a visão atualizada. Ao lado do Editar, **Avançar de fase** leva a vaga para a próxima etapa do funil (topo da raia) e **Arquivar** tira a vaga do quadro, com confirmação.
+Clicar no card abre uma **visão de leitura** com tudo da vaga (duas colunas no desktop, uma no celular). **Editar**, no cabeçalho, ou o lápis de cada seção, abre as abas de edição; salvar volta para a visão atualizada. Ao lado do Editar, **Avançar de fase** leva a vaga para a próxima etapa do funil (topo da raia), **Arquivar** tira a vaga do quadro, com confirmação, e **Rejeitar** abre o modal de rejeição. Numa vaga rejeitada, a faixa da rejeição oferece **Editar motivo** (corrige motivo, data e detalhes; fica registrado como edição, não como uma segunda rejeição) e **Retornar ao funil**.
 
 - **Detalhes**: plataforma, salário, modelo de trabalho, cidade, link do anúncio, link da candidatura, prioridade e data de aplicação (ao criar a vaga, ela só vem preenchida com hoje de Aplicado em diante)
 - **Descrição da vaga**: o texto completo de requisitos e responsabilidades
@@ -50,6 +53,7 @@ Clicar no card abre uma **visão de leitura** com tudo da vaga (duas colunas no 
 ### Dashboard
 - KPIs: aplicações, ativas, entrevistas, ofertas, rejeições e taxa de resposta
 - **Meta semanal** de aplicações com barra de progresso
+- Card **Rejeição automática**, ao lado da meta: liga, desliga e define o número de dias
 - **Próximas ações** pendentes, com as vencidas em destaque
 - Tabela **por país** (Brasil incluído)
 - Aplicações por mês, **funil de conversão** (derivado do histórico e da etapa atual de cada vaga), motivos de rejeição, tempo médio por etapa e atividade recente
@@ -101,13 +105,21 @@ As migrations rodam sozinhas na inicialização do container (Docker local) e no
 nas vagas nacionais — ela apaga uma coluna, então faça um backup do banco antes do deploy.
 A migration seguinte, `renumber_positions_per_stage`, renumera as posições das raias unidas
 preservando a ordem manual; não há passo pós-deploy. A migration `application_resume` só acrescenta a coluna
-opcional do currículo por vaga e não afeta o deploy antigo. Durante os segundos entre a migration e a
-promoção do deploy novo, o deploy antigo retorna erro — publique num momento tranquilo. Detalhes e
-observações sobre previews em [CHANGELOG.md](CHANGELOG.md).
+opcional do currículo por vaga e não afeta o deploy antigo.
+
+A rejeição automática chegou ligada e é retroativa: no primeiro carregamento do Quadro, do Dashboard
+ou do Histórico depois da atualização, toda vaga parada há 10 dias ou mais vai para Rejeitado. Para
+manter tudo onde está, rode `INSERT INTO settings (key, value) VALUES ('autoRejectionEnabled', 'false');`
+antes desse primeiro acesso e ligue pelo Dashboard quando quiser.
+
+Na VPS o serviço `migrate` roda antes da troca do container, então o app antigo segue no ar por
+alguns segundos já com o schema novo: uma migration que apague ou renomeie colunas pode dar erro
+nesse intervalo. Como todo merge no `main` vai para produção sozinho, faça um dump antes de mergear
+uma migration destrutiva. Detalhes de cada versão em [CHANGELOG.md](CHANGELOG.md).
 
 ## Stack
 
-Next.js 16 (App Router, Server Actions) · React 19 · TypeScript · Tailwind CSS v4 · Prisma 6 + PostgreSQL 17 (Postgres da VPS em produção) · dnd-kit · Recharts · iron-session · bun · Docker Compose
+Next.js 16 (App Router, Server Actions) · React 19 · TypeScript · Tailwind CSS v4 · Prisma 6 + PostgreSQL 17 (Postgres da VPS em produção) · dnd-kit · Recharts · iron-session · bun · Docker Compose · Traefik (produção)
 
 ## Estrutura
 
@@ -119,16 +131,18 @@ src/
   app/(app)/documentos       → currículos e rascunhos de pitch
   app/(app)/historico        → log de eventos com filtros
   app/login                  → autenticação
-  app/actions/               → server actions (vagas, SWOT, documentos, rascunhos, meta semanal, auth)
+  app/actions/               → server actions (vagas, SWOT, documentos, rascunhos, meta semanal, rejeição automática, auth)
   app/api/documentos/[id]    → download dos currículos (`?inline=1` exibe PDF e texto no navegador)
   components/                → board (Board, Column, FilterPopover), modals (ApplicationView = visão
                                de leitura, ApplicationModal = edição, NewApplication, Reject,
                                ResumePreview), history (HistoryList, EventTimeline), swot, documents,
                                dashboard, layout, ui (Modal, ConfirmDialog, CountrySelect, Flag)
-  lib/                       → prisma, sessão, métricas, domínio, países, filtros do quadro (boardFilters)
+  lib/                       → prisma, sessão, métricas, domínio, países, filtros do quadro (boardFilters),
+                               rejeição automática (autoRejection, autoRejectionSweep)
 prisma/                      → schema, migrations, seed das etapas
 compose.yml · Dockerfile     → orquestração (db + web)
-deploy/vps/                  → produção na VPS (compose com Traefik, script de deploy)
+deploy/vps/                  → produção na VPS (compose com Traefik, deploy automático e manual)
+CONTEXT.md · docs/adr/       → glossário do domínio e decisões de arquitetura (ADRs)
 ```
 
 ## Licença
