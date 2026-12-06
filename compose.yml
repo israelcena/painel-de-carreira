@@ -22,7 +22,7 @@ services:
     ports:
       - "${APP_PORT:-3000}:3000"
     environment:
-      # Mesmos nomes usados na Vercel/Neon; localmente ambos apontam pro mesmo banco
+      # Pooled (runtime) e direta (migrations); localmente ambas apontam pro mesmo banco
       POSTGRES_PRISMA_URL: postgresql://${POSTGRES_USER:-painel}:${POSTGRES_PASSWORD:-painel}@db:5432/${POSTGRES_DB:-painel}
       POSTGRES_URL_NON_POOLING: postgresql://${POSTGRES_USER:-painel}:${POSTGRES_PASSWORD:-painel}@db:5432/${POSTGRES_DB:-painel}
       APP_USER: ${APP_USER:-admin}

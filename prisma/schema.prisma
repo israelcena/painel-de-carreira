@@ -4,8 +4,8 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  // Pooled (runtime) e direta (migrations). Na Vercel, o Neon injeta esses
-  // nomes; localmente os dois apontam para o mesmo Postgres do Docker.
+  // Pooled (runtime) e direta (migrations); localmente as duas apontam para
+  // o mesmo Postgres do Docker.
   url       = env("POSTGRES_PRISMA_URL")
   directUrl = env("POSTGRES_URL_NON_POOLING")
 }
