@@ -74,8 +74,9 @@ Clicar no card abre uma **visão de leitura** com tudo da vaga (duas colunas no 
 ## Produção na VPS
 
 Em produção o app roda em container na VPS, atrás do Traefik com HTTPS, e usa o Postgres da própria
-VPS. Cada versão é publicada com `deploy/vps/deploy.sh`: constrói a imagem, roda
-`prisma migrate deploy` + seed com a role dona do banco e só então troca o container do app.
+VPS. Todo push no `main` é publicado sozinho em cerca de um minuto mais o build
+(`deploy/vps/autodeploy.sh`, com aviso no ntfy). A publicação usa `deploy/vps/deploy.sh`: constrói a
+imagem, roda `prisma migrate deploy` + seed com a role dona do banco e só então troca o container do app.
 Layout, comandos e primeira instalação em [deploy/vps/README.md](deploy/vps/README.md). Os uploads
 de currículo ficam no próprio Postgres, então entram no backup diário do banco.
 
