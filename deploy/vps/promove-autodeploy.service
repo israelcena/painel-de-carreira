@@ -1,0 +1,11 @@
+[Unit]
+Description=promove: publica o main do GitHub se houver commit novo
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/promove/autodeploy/autodeploy.sh
+TimeoutStartSec=20min
+Nice=5
+

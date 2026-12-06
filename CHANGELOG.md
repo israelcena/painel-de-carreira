@@ -13,6 +13,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - O cookie de sessão passa a ser só HTTPS quando `SESSION_COOKIE_SECURE=true` (antes dependia de
   rodar na Vercel). Sem a variável, segue aceitando HTTP, como no Docker local.
 - O build sempre gera o bundle `standalone` do Next.
+- **Deploy automático.** Todo push no `main` é publicado na VPS em cerca de um minuto mais o build
+  (`deploy/vps/autodeploy.sh` com um timer do systemd), com aviso de sucesso ou falha no ntfy. Um
+  commit que falha volta para a versão anterior e não é tentado de novo.
 
 ### Removido
 
