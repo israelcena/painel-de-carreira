@@ -1,0 +1,71 @@
+# promove em produção na VPS: app Next (standalone) atrás do Traefik + serviço de migrations.
+# Fica em /opt/promove/compose.yml, ao lado de:
+#   .env                PROMOVE_TAG (tag da imagem promove:<tag>) e PROMOVE_HOST (domínio público)
+#   deploy/app.env      variáveis do app; banco pela role promove_app (só leitura/escrita de dados)
+#   deploy/migrate.env  URLs da role dona do banco, usadas só por `migrate deploy` + seed
+# O deploy é feito por deploy.sh (mesma pasta). Ver deploy/vps/README.md.
+name: promove
+
+networks:
+  postgres:
+    name: postgres-apps
+    external: true
+  web:
+    name: promove-web
+
+x-app: &app
+  image: promove:${PROMOVE_TAG:?defina PROMOVE_TAG no .env}
+  pull_policy: never
+  init: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  # Roda só sob demanda (`docker compose run --rm migrate`), antes de trocar o container do app.
+  migrate:
+    <<: *app
+    profiles: [migrate]
+    restart: "no"
+    env_file: [deploy/migrate.env]
+    networks: [postgres]
+    command: ["sh", "-c", "node migrate/node_modules/prisma/build/index.js migrate deploy && node prisma/seed.mjs"]
+    mem_limit: 384m
+    labels:
+      traefik.enable: "false"
+
+  app:
+    <<: *app
+    restart: unless-stopped
+    env_file: [deploy/app.env]
+    command: ["node", "server.js"]
+    networks: [postgres, web]
+    ports: ["127.0.0.1:5360:3000"]
+    mem_limit: 384m
+    cpus: 0.5
+    stop_grace_period: 20s
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: promove-web
+      traefik.http.services.promove.loadbalancer.server.port: "3000"
+      traefik.http.routers.promove.rule: "Host(`${PROMOVE_HOST:?defina PROMOVE_HOST no .env}`)"
+      traefik.http.routers.promove.entrypoints: websecure
+      traefik.http.routers.promove.tls.certresolver: letsencrypt
+      traefik.http.routers.promove.service: promove
+      traefik.http.routers.promove.middlewares: promove-headers,promove-rate
+      traefik.http.middlewares.promove-headers.headers.contenttypenosniff: "true"
+      traefik.http.middlewares.promove-headers.headers.framedeny: "true"
+      traefik.http.middlewares.promove-headers.headers.referrerpolicy: same-origin
+      traefik.http.middlewares.promove-headers.headers.stsseconds: "31536000"
+      traefik.http.middlewares.promove-headers.headers.customresponseheaders.X-Robots-Tag: "noindex, nofollow, noarchive"
+      traefik.http.middlewares.promove-rate.ratelimit.average: "30"
+      traefik.http.middlewares.promove-rate.ratelimit.burst: "120"
+

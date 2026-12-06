@@ -20,7 +20,7 @@ An issue gets `ready-for-agent` only when all of these hold. Otherwise it is `re
 
 - It has acceptance criteria that can be checked.
 - The screen or behaviour it asks for is described without ambiguity.
-- It does not touch authentication (`iron-session`, credentials), `vercel.json`, `Dockerfile` or `scripts/`, and adds no dependency unless the issue explicitly approves one.
+- It does not touch authentication (`iron-session`, credentials), `deploy/`, `Dockerfile` or `scripts/`, and adds no dependency unless the issue explicitly approves one.
 - It fits in one pull request. If it doesn't, break it into a Wayfinder map with child issues first.
 
 An agent implements these in a session you start; see [issue-runbook.md](./issue-runbook.md).
