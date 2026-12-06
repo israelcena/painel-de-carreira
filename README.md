@@ -65,25 +65,19 @@ Clicar no card abre uma **visão de leitura** com tudo da vaga (duas colunas no 
 |---|---|---|
 | `APP_USER` / `APP_PASSWORD` | `admin` / `admin123` | Credenciais de login da aplicação |
 | `SESSION_SECRET` | — | Segredo da sessão (mínimo 32 caracteres — troque!) |
+| `SESSION_COOKIE_SECURE` | `false` | `true` em produção atrás de HTTPS: o cookie de sessão só trafega por HTTPS |
 | `APP_PORT` | `3000` | Porta da aplicação no host |
 | `POSTGRES_USER/PASSWORD/DB` | `painel` | Credenciais do banco |
 | `POSTGRES_PORT` | `5432` | Porta do Postgres exposta no host |
 | `POSTGRES_PRISMA_URL` / `POSTGRES_URL_NON_POOLING` | localhost | Conexões do Prisma — usadas apenas no desenvolvimento local |
 
-## Deploy na Vercel (com banco Neon)
+## Produção na VPS
 
-O projeto também roda na Vercel usando Postgres do Neon via Marketplace:
-
-```bash
-vercel link
-vercel integration add neon      # injeta POSTGRES_PRISMA_URL / POSTGRES_URL_NON_POOLING
-vercel env add APP_USER production
-vercel env add APP_PASSWORD production
-vercel env add SESSION_SECRET production
-vercel deploy --prod
-```
-
-O `vercel.json` chama `scripts/vercel-build.sh`, que roda `next build` e só então `prisma migrate deploy` + seed (idempotente): uma migration entra no banco apenas quando o deploy novo já está pronto, encurtando para segundos a janela em que o deploy antigo roda contra o schema novo. Migrations e seed rodam **só em produção**: nos previews, apenas se `MIGRATE_ON_BUILD=1` estiver definida no ambiente Preview — ative isso só depois que cada preview tiver seu próprio branch no Neon (opção de preview branches da integração Neon ↔ Vercel), senão o preview de um PR com migration alteraria o banco de produção. Os uploads de currículo ficam no próprio Postgres, então funcionam igualmente na Vercel e no Docker.
+Em produção o app roda em container na VPS, atrás do Traefik com HTTPS, e usa o Postgres da própria
+VPS. Cada versão é publicada com `deploy/vps/deploy.sh`: constrói a imagem, roda
+`prisma migrate deploy` + seed com a role dona do banco e só então troca o container do app.
+Layout, comandos e primeira instalação em [deploy/vps/README.md](deploy/vps/README.md). Os uploads
+de currículo ficam no próprio Postgres, então entram no backup diário do banco.
 
 ## Desenvolvimento local (sem Docker para o app)
 
@@ -101,9 +95,9 @@ Para abrir o `next dev` no celular por um Cloudflare Tunnel (`cloudflared tunnel
 
 ### Atualizando uma instalação existente
 
-As migrations rodam sozinhas no build da Vercel e na inicialização do container. A migration
+As migrations rodam sozinhas na inicialização do container (Docker local) e no serviço `migrate` de cada deploy na VPS. A migration
 `remove_section_country_required` remove a antiga divisão Nacional/Internacional e grava país `BR`
-nas vagas nacionais — ela apaga uma coluna, então faça um snapshot/branch no Neon antes do deploy.
+nas vagas nacionais — ela apaga uma coluna, então faça um backup do banco antes do deploy.
 A migration seguinte, `renumber_positions_per_stage`, renumera as posições das raias unidas
 preservando a ordem manual; não há passo pós-deploy. A migration `application_resume` só acrescenta a coluna
 opcional do currículo por vaga e não afeta o deploy antigo. Durante os segundos entre a migration e a
@@ -112,7 +106,7 @@ observações sobre previews em [CHANGELOG.md](CHANGELOG.md).
 
 ## Stack
 
-Next.js 16 (App Router, Server Actions) · React 19 · TypeScript · Tailwind CSS v4 · Prisma 6 + PostgreSQL 17 (Neon na Vercel) · dnd-kit · Recharts · iron-session · bun · Docker Compose
+Next.js 16 (App Router, Server Actions) · React 19 · TypeScript · Tailwind CSS v4 · Prisma 6 + PostgreSQL 17 (Postgres da VPS em produção) · dnd-kit · Recharts · iron-session · bun · Docker Compose
 
 ## Estrutura
 
@@ -133,7 +127,7 @@ src/
   lib/                       → prisma, sessão, métricas, domínio, países, filtros do quadro (boardFilters)
 prisma/                      → schema, migrations, seed das etapas
 compose.yml · Dockerfile     → orquestração (db + web)
-vercel.json                  → build com migrate + seed na Vercel
+deploy/vps/                  → produção na VPS (compose com Traefik, script de deploy)
 ```
 
 ## Licença

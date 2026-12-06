@@ -13,8 +13,9 @@ export const sessionOptions: SessionOptions = {
   cookieName: "painel_sessao",
   ttl: 60 * 60 * 24 * 30, // 30 dias
   cookieOptions: {
-    // Cookie seguro na Vercel (HTTPS); em http://localhost (Docker) precisa ser false.
-    secure: !!process.env.VERCEL,
+    // Cookie só por HTTPS em produção atrás de TLS (VPS com Traefik): SESSION_COOKIE_SECURE=true.
+    // Em http://localhost (Docker local, next dev) fica false.
+    secure: process.env.SESSION_COOKIE_SECURE === "true",
     httpOnly: true,
     sameSite: "lax",
   },

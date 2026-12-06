@@ -2,6 +2,22 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [Não publicado] — 2026-12-06
+
+### Alterado
+
+- **Produção saiu da Vercel/Neon para a VPS.** O app roda em container atrás do Traefik (HTTPS) e
+  o banco é o Postgres da VPS (banco `promove`, com uma role dona para as migrations e outra só de
+  dados para o app). Cada versão é publicada com `deploy/vps/deploy.sh`; detalhes em
+  `deploy/vps/README.md`. Os dados foram copiados do Neon com contagem conferida tabela a tabela.
+- O cookie de sessão passa a ser só HTTPS quando `SESSION_COOKIE_SECURE=true` (antes dependia de
+  rodar na Vercel). Sem a variável, segue aceitando HTTP, como no Docker local.
+- O build sempre gera o bundle `standalone` do Next.
+
+### Removido
+
+- `scripts/vercel-build.sh` e `.vercelignore`.
+
 ## [Não publicado] — 2026-09-15
 
 ### Alterado (quebra compatibilidade)

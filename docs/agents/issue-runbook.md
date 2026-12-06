@@ -20,7 +20,7 @@ Read the issue with its comments, `CONTEXT.md` and the ADRs in `docs/adr/` that 
 
 - Branch from an up-to-date `main`: `agent/<n>-<short-slug>`.
 - Use `/tdd` for domain logic (Stages, Rejection, Archive, positions, metrics).
-- Stay inside the limits: no changes to authentication, `vercel.json`, `Dockerfile` or `scripts/`, and no new dependencies unless the issue explicitly approves them.
+- Stay inside the limits: no changes to authentication, `deploy/`, `Dockerfile` or `scripts/`, and no new dependencies unless the issue explicitly approves them.
 - Prisma migrations must be additive only (new tables or columns, no drop or rename). A pull request with a migration gets the `migration` label.
 - Every user-visible change gets an entry under the unreleased section of `CHANGELOG.md`, in English.
 - Everything you write is in English, except UI text, which stays in Brazilian Portuguese.
