@@ -1,26 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  /* Paleta baseada na referência visual (hussle) */
-  --color-page: #c9d4f2;
-  --color-panel: #eef1fb;
-  --color-panel-strong: #e3e9f9;
-  --color-ink: #3d4468;
-  --color-ink-soft: #5a6284;
-  --color-muted: #8a92b2;
-  --color-line: #dde3f5;
+  /* Paleta da AppCena (appcena.com.br): superfícies e textos em slate, azul como cor da marca,
+     roxo e verde como acentos. Os nomes dos tokens continuam os mesmos, então os componentes
+     não mudam. */
+  --color-page: #f8fafc;
+  --color-panel: #f1f5f9;
+  --color-panel-strong: #e2e8f0;
+  --color-ink: #1e293b;
+  --color-ink-soft: #475569;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
 
-  --color-brand: #6f7bf0;
-  --color-brand-deep: #6a5cd8;
-  --color-brand-violet: #7b6ce4;
-  --color-brand-blue: #57a5f5;
+  --color-brand: #2563eb;
+  --color-brand-deep: #1d4ed8;
+  --color-brand-violet: #7c3aed;
+  --color-brand-blue: #2563eb;
+  --color-brand-green: #10b981;
 
+  /* A primeira camada desenha a borda fina (#e2e8f0) dos cartões da AppCena sem mexer nos
+     componentes; não junte shadow-card com uma classe border, senão a borda fica dupla. */
   --shadow-card:
-    0 1px 3px rgba(80, 95, 160, 0.14), 0 6px 18px rgba(80, 95, 160, 0.1);
-  --shadow-float: 0 10px 30px rgba(60, 75, 140, 0.3);
-  --shadow-top: 0 -4px 16px rgba(60, 75, 140, 0.12);
+    0 0 0 1px #e2e8f0, 0 1px 2px rgba(15, 23, 42, 0.04),
+    0 4px 12px rgba(15, 23, 42, 0.05);
+  --shadow-float: 0 10px 30px rgba(37, 99, 235, 0.2);
+  --shadow-top: 0 -4px 16px rgba(15, 23, 42, 0.06);
 
   /* Telas gigantes (1920px+) */
   --breakpoint-3xl: 120rem;
@@ -32,22 +38,38 @@ body {
 }
 
 body {
+  /* O mesmo fundo suave da página inicial da AppCena (azul → lilás → verde). */
   background-color: var(--color-page);
+  background-image: linear-gradient(115deg, #eff6ff, #faf8ff 65%, #f0fdf8);
+  background-attachment: fixed;
   color: var(--color-ink);
   font-family: var(--font-sans);
+}
+
+/* Degradê da marca AppCena (azul → roxo → verde), usado no logo. */
+.bg-appcena {
+  background-image: linear-gradient(135deg, #2563eb, #7c3aed, #10b981);
+}
+
+/* Texto com o degradê da marca, como o "Cena" do logo da AppCena. */
+.gradient-text {
+  background: linear-gradient(110deg, #1d4ed8, #7c3aed 58%, #047857);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 /* Barra de rolagem discreta para as áreas do board */
 .nice-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(110, 125, 190, 0.4) transparent;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
 }
 .nice-scroll::-webkit-scrollbar {
   height: 8px;
   width: 8px;
 }
 .nice-scroll::-webkit-scrollbar-thumb {
-  background: rgba(110, 125, 190, 0.4);
+  background: rgba(100, 116, 139, 0.35);
   border-radius: 8px;
 }
 .nice-scroll::-webkit-scrollbar-track {

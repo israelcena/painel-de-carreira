@@ -6,14 +6,13 @@ export function Topbar({ user }: { user: string }) {
   const initial = user.charAt(0).toUpperCase();
 
   return (
-    <header className="sticky top-0 z-40 flex h-12 items-stretch bg-gradient-to-r from-brand-violet via-brand to-brand-blue shadow-card">
-      <Link
-        href="/board"
-        className="flex items-center gap-2 bg-brand-deep px-3 text-white sm:px-4"
-      >
-        <BriefcaseBusiness size={18} strokeWidth={2.4} />
-        <span className="hidden text-sm font-extrabold tracking-tight sm:block">
-          ProMove
+    <header className="sticky top-0 z-40 flex h-12 items-stretch border-b border-line bg-white/85 backdrop-blur-md">
+      <Link href="/board" className="flex items-center gap-2 px-3 text-ink sm:px-4">
+        <span className="bg-appcena grid size-7 place-items-center rounded-lg text-white">
+          <BriefcaseBusiness size={15} strokeWidth={2.4} />
+        </span>
+        <span className="hidden text-base font-bold tracking-tight sm:block">
+          Pro<span className="gradient-text">Move</span>
         </span>
       </Link>
 
@@ -21,9 +20,9 @@ export function Topbar({ user }: { user: string }) {
         <TopbarSearch />
       </div>
 
-      <div className="flex items-center gap-2 pr-3 text-white sm:pr-4">
-        <span className="hidden text-sm font-bold md:block">{user}</span>
-        <div className="grid size-8 place-items-center rounded-full bg-white/25 text-sm font-extrabold">
+      <div className="flex items-center gap-2 pr-3 text-ink-soft sm:pr-4">
+        <span className="hidden text-sm font-semibold md:block">{user}</span>
+        <div className="bg-appcena grid size-8 place-items-center rounded-full text-sm font-bold text-white">
           {initial}
         </div>
       </div>

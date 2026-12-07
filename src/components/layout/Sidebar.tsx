@@ -10,7 +10,7 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="sticky top-12 z-30 hidden h-[calc(100dvh-3rem)] w-16 shrink-0 flex-col items-center gap-2 bg-white py-4 shadow-card md:flex">
+    <aside className="sticky top-12 z-30 hidden h-[calc(100dvh-3rem)] w-16 shrink-0 flex-col items-center gap-2 border-r border-line bg-white py-4 md:flex">
       {NAV_ITEMS.map((item) => {
         const active = pathname.startsWith(item.match);
         const Icon = item.icon;

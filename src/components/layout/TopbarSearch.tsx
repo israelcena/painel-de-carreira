@@ -40,20 +40,20 @@ export function TopbarSearch() {
     <div className="relative w-full max-w-md">
       <Search
         size={15}
-        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/70"
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
       />
       <input
         type="text"
         value={value}
         onChange={(e) => apply(e.target.value)}
         placeholder="Buscar por empresa ou cargo..."
-        className="h-8 w-full rounded-full bg-white/20 pl-9 pr-8 text-sm font-semibold text-white placeholder-white/60 outline-none transition focus:bg-white/30"
+        className="h-8 w-full rounded-full border border-line bg-panel pl-9 pr-8 text-sm font-medium text-ink placeholder-muted outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/20"
       />
       {value && (
         <button
           type="button"
           onClick={() => apply("")}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-white/70 hover:text-white"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-muted hover:text-ink"
           aria-label="Limpar busca"
         >
           <X size={14} />
