@@ -167,7 +167,8 @@ export function HistoryList({
                     {formatDateTime(event.createdAt)}
                   </span>{" "}
                   ·{" "}
-                  <span className="xl:whitespace-nowrap">
+                  {/* Depends on the clock, which moves between server render and hydration */}
+                  <span className="xl:whitespace-nowrap" suppressHydrationWarning>
                     {relativeTime(event.createdAt)}
                   </span>{" "}
                   ·{" "}

@@ -224,7 +224,9 @@ export async function getDashboardData(): Promise<DashboardData> {
   const monthIndex = new Map<string, MonthPoint>();
   const now = new Date();
   for (let i = 5; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    // Mid-month: the label is formatted in the app's time zone, where
+    // 00:00 UTC on the 1st is still the previous month
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 15);
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
     const point: MonthPoint = { key, label: formatMonth(d), total: 0 };
     months.push(point);
