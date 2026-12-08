@@ -1,13 +1,33 @@
-const dateFmt = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short" });
-const dateTimeFmt = new Intl.DateTimeFormat("pt-BR", {
+/**
+ * Every date shown in the app is formatted in this locale and time zone —
+ * never the runtime's default. The server runs in UTC and the browser in
+ * the user's zone; without a fixed zone the server HTML and the client
+ * render show different text and React hydration fails (error #418).
+ */
+export const APP_LOCALE = "pt-BR";
+export const APP_TIME_ZONE = "America/Sao_Paulo";
+
+const dateFmt = new Intl.DateTimeFormat(APP_LOCALE, {
+  dateStyle: "short",
+  timeZone: APP_TIME_ZONE,
+});
+const dateTimeFmt = new Intl.DateTimeFormat(APP_LOCALE, {
   dateStyle: "short",
   timeStyle: "short",
+  timeZone: APP_TIME_ZONE,
 });
-const monthFmt = new Intl.DateTimeFormat("pt-BR", {
+const monthFmt = new Intl.DateTimeFormat(APP_LOCALE, {
   month: "short",
   year: "2-digit",
+  timeZone: APP_TIME_ZONE,
 });
-const relativeFmt = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
+const dayKeyFmt = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  timeZone: APP_TIME_ZONE,
+});
+const relativeFmt = new Intl.RelativeTimeFormat(APP_LOCALE, { numeric: "auto" });
 
 export function formatDate(date: Date | string | null | undefined): string {
   if (!date) return "—";
@@ -28,14 +48,22 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+/** Calendar day of `date` in APP_TIME_ZONE, as "2026-08-10". */
+function dayKey(date: Date | string): string {
+  const parts = dayKeyFmt.formatToParts(new Date(date));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
 export function daysSince(date: Date | string): number {
   const ms = Date.now() - new Date(date).getTime();
   return Math.max(0, Math.floor(ms / 86_400_000));
 }
 
-/** O dia local da data já passou (ex.: próxima ação atrasada). */
+/** O dia (no fuso do app) da data já passou (ex.: próxima ação atrasada). */
 export function isPastDay(date: Date | string): boolean {
-  return new Date(date).setHours(0, 0, 0, 0) < new Date().setHours(0, 0, 0, 0);
+  return dayKey(date) < dayKey(new Date());
 }
 
 export function relativeTime(date: Date | string): string {
@@ -65,11 +93,8 @@ export function endOfDayFromInput(value: string): Date {
   return new Date(`${value}T23:59:59.999`);
 }
 
-/** Converte Date em valor para <input type="date"> */
+/** Converte Date em valor para <input type="date"> (dia no fuso do app). */
 export function dateToInput(date: Date | string | null | undefined): string {
   if (!date) return "";
-  const d = new Date(date);
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${mm}-${dd}`;
+  return dayKey(date);
 }
