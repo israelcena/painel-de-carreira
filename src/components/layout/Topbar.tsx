@@ -1,18 +1,19 @@
 import { BriefcaseBusiness } from "lucide-react";
 import Link from "next/link";
+import { ThemeToggle } from "./ThemeToggle";
 import { TopbarSearch } from "./TopbarSearch";
 
 export function Topbar({ user }: { user: string }) {
   const initial = user.charAt(0).toUpperCase();
 
   return (
-    <header className="sticky top-0 z-40 flex h-12 items-stretch border-b border-line bg-white/85 backdrop-blur-md">
-      <Link href="/board" className="flex items-center gap-2 px-3 text-ink sm:px-4">
-        <span className="bg-appcena grid size-7 place-items-center rounded-lg text-white">
+    <header className="bg-topbar sticky top-0 z-40 flex h-12 items-stretch text-white shadow-card">
+      <Link href="/board" className="flex items-center gap-2 px-3 sm:px-4">
+        <span className="bg-appcena grid size-7 place-items-center rounded-lg ring-1 ring-white/50">
           <BriefcaseBusiness size={15} strokeWidth={2.4} />
         </span>
         <span className="hidden text-base font-bold tracking-tight sm:block">
-          Pro<span className="gradient-text">Move</span>
+          ProMove
         </span>
       </Link>
 
@@ -20,9 +21,10 @@ export function Topbar({ user }: { user: string }) {
         <TopbarSearch />
       </div>
 
-      <div className="flex items-center gap-2 pr-3 text-ink-soft sm:pr-4">
+      <div className="flex items-center gap-2 pr-3 sm:pr-4">
+        <ThemeToggle />
         <span className="hidden text-sm font-semibold md:block">{user}</span>
-        <div className="bg-appcena grid size-8 place-items-center rounded-full text-sm font-bold text-white">
+        <div className="grid size-8 place-items-center rounded-full bg-white/25 text-sm font-bold">
           {initial}
         </div>
       </div>

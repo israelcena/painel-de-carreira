@@ -35,7 +35,7 @@ export function EventTimeline({
           <span
             className="absolute -left-[1.4375rem] top-1 size-3 rounded-full border-2 border-white"
             style={{
-              backgroundColor: EVENT_COLORS[event.type] ?? "#8a92b2",
+              backgroundColor: EVENT_COLORS[event.type] ?? "#64748b",
             }}
           />
           <p className="text-sm font-bold leading-snug text-ink">

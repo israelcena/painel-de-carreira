@@ -66,7 +66,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-xl bg-gradient-to-r from-brand to-brand-violet py-2.5 text-sm font-bold text-white shadow-card transition hover:brightness-105 active:scale-[0.99] disabled:opacity-60"
+        className="w-full rounded-xl bg-gradient-to-r from-brand-violet to-brand-blue py-2.5 text-sm font-extrabold text-white shadow-card transition hover:brightness-105 active:scale-[0.99] disabled:opacity-60"
       >
         {pending ? "Entrando..." : "Entrar"}
       </button>

@@ -136,7 +136,7 @@ export function HistoryList({
               <span
                 className="mt-1.5 size-2.5 shrink-0 rounded-full"
                 style={{
-                  backgroundColor: EVENT_COLORS[event.type] ?? "#8a92b2",
+                  backgroundColor: EVENT_COLORS[event.type] ?? "#64748b",
                 }}
               />
               {/* No xl cada evento vira uma linha (vaga · evento · data); no 3xl
