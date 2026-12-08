@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
+import { cookies } from "next/headers";
 import "./globals.css";
 
-const nunito = Nunito_Sans({
-  variable: "--font-nunito",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
@@ -17,12 +18,20 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#7b6ce4",
+  themeColor: "#2563eb",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // O tema escolhido no botão da barra superior fica no cookie `theme` (ver ThemeToggle). Com ele o
+  // servidor já entrega a página no tema certo: sem piscar e sem perder o escuro quando o React
+  // precisa redesenhar a página depois de carregar.
+  const dark = (await cookies()).get("theme")?.value === "dark";
+
   return (
-    <html lang="pt-BR" className={`${nunito.variable} h-full antialiased`}>
+    <html
+      lang="pt-BR"
+      className={`${inter.variable} h-full antialiased${dark ? " dark" : ""}`}
+    >
       <body className="min-h-full">{children}</body>
     </html>
   );

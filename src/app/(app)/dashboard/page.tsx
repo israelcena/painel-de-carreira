@@ -99,8 +99,8 @@ export default async function DashboardPage() {
       </h1>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        <KpiTile icon="total" value={String(kpis.total)} label="Aplicações" accent="#6a5cd8" />
-        <KpiTile icon="ativas" value={String(kpis.ativas)} label="Ativas" accent="#57a5f5" />
+        <KpiTile icon="total" value={String(kpis.total)} label="Aplicações" accent="#7c3aed" />
+        <KpiTile icon="ativas" value={String(kpis.ativas)} label="Ativas" accent="#2563eb" />
         <KpiTile icon="entrevistas" value={String(kpis.entrevistas)} label="Entrevistas" accent="#f59e0b" />
         <KpiTile icon="ofertas" value={String(kpis.ofertas)} label="Ofertas" accent="#10b981" />
         <KpiTile icon="rejeitadas" value={String(kpis.rejeitadas)} label="Rejeitadas" accent="#ef4444" />
@@ -293,7 +293,7 @@ export default async function DashboardPage() {
                   >
                     <span
                       className="mt-1.5 size-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: EVENT_COLORS[event.type] ?? "#8a92b2" }}
+                      style={{ backgroundColor: EVENT_COLORS[event.type] ?? "#64748b" }}
                     />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold wrap-break-word text-ink">

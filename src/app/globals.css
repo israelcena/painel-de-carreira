@@ -1,26 +1,80 @@
 @import "tailwindcss";
 
+/* O modo escuro liga pela classe `dark` no <html>, que o layout coloca a partir do cookie `theme`
+   (gravado pelo botão da barra superior). As variantes dark: do Tailwind seguem essa mesma classe. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Paleta da AppCena (appcena.com.br). Os nomes dos tokens continuam os mesmos de antes, então os
+   componentes não mudam; só os valores, agora em variáveis que trocam no modo escuro. */
+:root {
+  --page: #eef2f8;
+  --panel: #f1f5f9;
+  --panel-strong: #e2e8f0;
+  --card: #ffffff;
+  --ink: #0f172a;
+  --ink-soft: #475569;
+  --muted: #64748b;
+  --line: #d7dfea;
+
+  /* Azul para texto, ícones e bordas; azul sólido para fundos com texto branco. */
+  --brand: #2563eb;
+  --brand-solid: #2563eb;
+  --brand-deep: #1d4ed8;
+
+  --page-gradient: linear-gradient(115deg, #dde7f8, #e9e4f8 60%, #dbf0e6);
+  --topbar-gradient: linear-gradient(110deg, #2563eb, #6d28d9);
+  --drop: rgba(15, 23, 42, 0.07);
+  --float: rgba(15, 23, 42, 0.18);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --page: #0b1120;
+  --panel: #162033;
+  --panel-strong: #334155;
+  --card: #1e293b;
+  --ink: #f1f5f9;
+  --ink-soft: #cbd5e1;
+  --muted: #94a3b8;
+  --line: #334155;
+
+  /* Mais claro no escuro para o texto azul ler bem sobre os cartões; os botões seguem no azul sólido. */
+  --brand: #60a5fa;
+  --brand-solid: #2563eb;
+  --brand-deep: #3b82f6;
+
+  --page-gradient: linear-gradient(115deg, #0b1120, #120f2a 60%, #081a1c);
+  --topbar-gradient: linear-gradient(110deg, #1d4ed8, #5b21b6);
+  --drop: rgba(0, 0, 0, 0.35);
+  --float: rgba(0, 0, 0, 0.55);
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-panel-strong: var(--panel-strong);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  /* Os botões principais usam o degradê brand-violet → brand-blue. No padrão da AppCena eles são
+     azul sólido, então os dois pontos do degradê são o mesmo azul. */
+  --color-brand-violet: var(--brand-solid);
+  --color-brand-blue: var(--brand-solid);
+
+  /* A primeira camada desenha a borda fina dos cartões da AppCena sem mexer nos componentes;
+     não junte shadow-card com uma classe border, senão a borda fica dupla. */
+  --shadow-card: 0 0 0 1px var(--line), 0 1px 2px var(--drop), 0 4px 12px var(--drop);
+  --shadow-float: 0 10px 30px var(--float);
+  --shadow-top: 0 -4px 16px var(--drop);
+}
+
 @theme {
-  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
-
-  /* Paleta baseada na referência visual (hussle) */
-  --color-page: #c9d4f2;
-  --color-panel: #eef1fb;
-  --color-panel-strong: #e3e9f9;
-  --color-ink: #3d4468;
-  --color-ink-soft: #5a6284;
-  --color-muted: #8a92b2;
-  --color-line: #dde3f5;
-
-  --color-brand: #6f7bf0;
-  --color-brand-deep: #6a5cd8;
-  --color-brand-violet: #7b6ce4;
-  --color-brand-blue: #57a5f5;
-
-  --shadow-card:
-    0 1px 3px rgba(80, 95, 160, 0.14), 0 6px 18px rgba(80, 95, 160, 0.1);
-  --shadow-float: 0 10px 30px rgba(60, 75, 140, 0.3);
-  --shadow-top: 0 -4px 16px rgba(60, 75, 140, 0.12);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   /* Telas gigantes (1920px+) */
   --breakpoint-3xl: 120rem;
@@ -32,22 +86,101 @@ body {
 }
 
 body {
-  background-color: var(--color-page);
-  color: var(--color-ink);
+  /* O fundo suave da página inicial da AppCena (azul → lilás → verde), um pouco mais marcado
+     para as colunas e os cartões se destacarem. */
+  background-color: var(--page);
+  background-image: var(--page-gradient);
+  background-attachment: fixed;
+  color: var(--ink);
   font-family: var(--font-sans);
+}
+
+/* Degradê da marca AppCena (azul → roxo → verde), usado no logo. */
+.bg-appcena {
+  background-image: linear-gradient(135deg, #2563eb, #7c3aed, #10b981);
+}
+
+/* Barra superior colorida, no degradê de ação da AppCena (azul → roxo). */
+.bg-topbar {
+  background-image: var(--topbar-gradient);
+}
+
+/* Texto com o degradê da marca, como o "Cena" do logo da AppCena. */
+.gradient-text {
+  background: linear-gradient(110deg, #1d4ed8, #7c3aed 58%, #047857);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.dark .gradient-text {
+  background-image: linear-gradient(110deg, #60a5fa, #a78bfa 58%, #34d399);
+}
+
+/* Botões em pílula, como no site da AppCena. Vale para todo <button> com cantos arredondados,
+   sem editar cada componente; os itens empilhados do menu lateral (flex-col) ficam como estão. */
+button:is(.rounded-md, .rounded-lg, .rounded-xl):not(.flex-col) {
+  border-radius: 9999px;
+}
+input[type="file"]::file-selector-button {
+  border-radius: 9999px;
+}
+
+/* Modo escuro para as cores fixas que os componentes usam (bg-white, tons de vermelho e verde,
+   fundo escuro dos avisos). Ficam aqui, fora das camadas do Tailwind, para valer sobre as
+   utilidades sem mudar os componentes. Classe nova com cor fixa? Acrescente a versão escura aqui. */
+.dark .bg-white,
+.dark .hover\:bg-white:hover,
+.dark .focus\:bg-white:focus {
+  background-color: var(--card);
+}
+.dark .bg-white\/70 {
+  background-color: color-mix(in oklab, var(--card) 75%, transparent);
+}
+.dark .ring-white {
+  --tw-ring-color: var(--card);
+}
+.dark .border-white {
+  border-color: var(--card);
+}
+.dark .bg-brand {
+  background-color: var(--brand-solid);
+}
+.dark .bg-ink {
+  background-color: #334155;
+}
+.dark .bg-ink\/50 {
+  background-color: rgba(2, 6, 23, 0.65);
+}
+.dark .bg-red-50,
+.dark .hover\:bg-red-50:hover {
+  background-color: rgba(248, 113, 113, 0.14);
+}
+.dark .border-red-200 {
+  border-color: rgba(248, 113, 113, 0.4);
+}
+.dark .text-red-500,
+.dark .text-red-600,
+.dark .hover\:text-red-500:hover {
+  color: #f87171;
+}
+.dark .bg-emerald-50 {
+  background-color: rgba(52, 211, 153, 0.14);
+}
+.dark .text-emerald-600 {
+  color: #34d399;
 }
 
 /* Barra de rolagem discreta para as áreas do board */
 .nice-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(110, 125, 190, 0.4) transparent;
+  scrollbar-color: color-mix(in oklab, var(--muted) 45%, transparent) transparent;
 }
 .nice-scroll::-webkit-scrollbar {
   height: 8px;
   width: 8px;
 }
 .nice-scroll::-webkit-scrollbar-thumb {
-  background: rgba(110, 125, 190, 0.4);
+  background: color-mix(in oklab, var(--muted) 45%, transparent);
   border-radius: 8px;
 }
 .nice-scroll::-webkit-scrollbar-track {

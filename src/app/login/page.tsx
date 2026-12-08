@@ -9,12 +9,12 @@ export default function LoginPage() {
     <main className="flex min-h-dvh items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
-          <div className="grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-brand-violet to-brand-blue text-white shadow-float">
+          <div className="grid size-14 place-items-center bg-appcena rounded-2xl text-white shadow-float">
             <BriefcaseBusiness size={26} strokeWidth={2.2} />
           </div>
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-ink">
-              ProMove
+            <h1 className="text-3xl font-bold tracking-tight text-ink">
+              Pro<span className="gradient-text">Move</span>
             </h1>
             <p className="text-sm font-semibold text-ink-soft">
               movimento profissional
